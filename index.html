@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="הסדנה">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>הסדנה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121418; --surface:#1B1E24; --surface2:#242830; --line:#323743;
+  --ink:#F3F4F6; --muted:#9CA3AF; --faint:#6B7280;
+  --fire:#FF7A1A; --fire-hi:#FF9A4D; --ember:#FFC24B; --rust:#B4532A;
+  --ok:#34D399; --bad:#F87171; --on-color:#16130F;
+  --r:14px; --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-size:16px;line-height:1.5;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(var(--safe-t) + 14px) 16px 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:1.6rem;font-weight:900;letter-spacing:-.5px}
+.brand .spark{width:30px;height:30px;border-radius:9px;background:radial-gradient(circle at 50% 60%,var(--ember),var(--fire) 55%,var(--rust));box-shadow:0 0 18px #ff7a1a66}
+.brand .sub{color:var(--muted);font-size:.85rem;margin-inline-start:auto}
+main{padding:0 16px calc(96px + var(--safe-b))}
+.view{display:none}.view.on{display:block;animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+nav{position:fixed;inset:auto 0 0 0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:#16181dee;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b))}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;min-height:56px;color:var(--faint);font-size:.78rem;font-weight:700;border-radius:12px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--fire)}
+nav button[aria-selected=true] .ic{filter:drop-shadow(0 0 6px #ff7a1a88)}
+
+h2{font-size:1.15rem;font-weight:900;margin:18px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-weight:700;cursor:pointer;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--fire);border-color:var(--fire);color:var(--on-color)}
+.btn.primary:active{background:var(--fire-hi)}
+.btn.ghost{background:none}
+.btn.block{width:100%}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+label.f{display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin:12px 0 6px}
+input.t,select.t,textarea.t{width:100%;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+textarea.t{min-height:80px;resize:vertical}
+input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--fire);box-shadow:0 0 0 3px #ff7a1a33}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip .n{font-size:.75rem;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] .n{color:var(--bg)}
+
+/* projects */
+.plist{display:grid;gap:10px;margin-top:8px}
+.proj{cursor:pointer;position:relative;overflow:hidden}
+.proj h3{margin:0 0 2px;font-size:1.05rem;font-weight:900}
+.proj .stage{font-size:.8rem;font-weight:700;color:var(--ember)}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0}
+.bar i{height:5px;border-radius:3px;background:var(--line)}
+.bar i.on{background:linear-gradient(90deg,var(--ember),var(--fire))}
+.next{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.next b{color:var(--fire);flex:none}
+.focus{position:absolute;top:12px;left:12px;background:var(--fire);color:var(--on-color);font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:#000a;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .pane{width:100%;max-height:92vh;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:10px 16px calc(20px + var(--safe-b));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.stepper{display:flex;align-items:center;gap:8px;margin-top:6px}
+.stepper .lbl{flex:1;text-align:center;font-weight:900;font-size:1.05rem}
+.stepper .btn{width:56px;padding:0}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sum div{background:var(--bg);border-radius:10px;padding:10px}
+.sum .k{font-size:.75rem;color:var(--muted);font-weight:700}
+.sum .v{font-size:1.15rem;font-weight:800}
+
+/* spin */
+.picker{display:grid;gap:8px}
+.slot{margin-top:16px;min-height:190px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#2a1d14,var(--surface) 70%);border-color:#4a3122}
+.slot .kind{font-size:.8rem;font-weight:700;color:var(--ember)}
+.slot .what{font-size:1.45rem;font-weight:900;line-height:1.25;margin:6px 0}
+.slot .how{color:var(--muted);font-size:.95rem}
+.slot.rolling .what{color:var(--faint)}
+.bigspin{min-height:64px;font-size:1.15rem;margin-top:14px}
+
+/* calc */
+.line{display:grid;grid-template-columns:1fr 64px 84px 40px;gap:6px;margin-bottom:6px}
+.line input{min-height:44px;padding:6px 8px}
+.line .x{background:none;border:0;color:var(--faint);cursor:pointer;min-height:44px}
+.total{margin-top:14px;background:linear-gradient(135deg,#2b1a10,var(--surface));border-color:#5a3520}
+.total .price{font-size:2.2rem;font-weight:800;color:var(--fire)}
+
+/* video */
+.hook{border-color:#5a3520}
+.hook .tag{display:inline-block;font-size:.75rem;font-weight:900;color:var(--on-color);background:var(--ember);border-radius:6px;padding:1px 8px}
+.hook h3{margin:8px 0 4px;font-size:1.2rem;font-weight:900}
+.overlay{margin:12px 0;padding:14px;border-radius:12px;background:#000;font-weight:900;font-size:1.3rem;text-align:center;border:1px dashed var(--line)}
+.shots{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.shots li{display:flex;gap:10px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.92rem}
+.shots .s{color:var(--ember);font-weight:800;flex:none;min-width:64px;font-size:.85rem}
+.prompt{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--bg);border-radius:10px;padding:10px;white-space:pre-wrap;line-height:1.45}
+.copy{margin-top:8px}
+.rules li{margin-bottom:6px}
+.toast{position:fixed;bottom:calc(90px + var(--safe-b));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:999px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.menu-btn{background:none;border:0;color:var(--muted);min-width:44px;min-height:44px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="2"/><rect x="14" y="3" width="7" height="11" rx="2"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></symbol>
+  <symbol id="i-clap" viewBox="0 0 24 24"><path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8z"/><path d="m4 11 16-4-1-4L3 7z"/><path d="m7.5 6 2.5 3.5M12.5 4.8l2.5 3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+</svg>
+
+<header>
+  <div class="brand">
+    <div class="spark" aria-hidden="true"></div>
+    <h1>הסדנה</h1>
+    <span class="sub" id="hdrSub"></span>
+    <button class="menu-btn" id="menuBtn" aria-label="תפריט"><svg class="ic"><use href="#i-dots"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <!-- projects -->
+  <section class="view on" id="v-projects">
+    <div class="chips" id="stageChips"></div>
+    <div class="plist" id="plist"></div>
+    <button class="btn block" style="margin-top:12px" id="addProj"><svg class="ic"><use href="#i-plus"/></svg>פרויקט חדש</button>
+  </section>
+
+  <!-- spin -->
+  <section class="view" id="v-spin">
+    <h2>מה בא לך לעשות?</h2>
+    <div class="chips" id="moodChips"></div>
+    <h2>כמה זמן יש לך?</h2>
+    <div class="chips" id="timeChips"></div>
+    <div class="card slot" id="slot" aria-live="polite">
+      <div class="kind" id="slotKind">לחץ על הכפתור</div>
+      <div class="what" id="slotWhat">דבר אחד. עכשיו.</div>
+      <div class="how" id="slotHow">בלי רשימות ארוכות. מגרילים משהו שמגניב אותך, ועושים רק אותו.</div>
+    </div>
+    <button class="btn primary block bigspin" id="spinBtn"><svg class="ic"><use href="#i-dice"/></svg>תגריל לי</button>
+    <div class="row" style="margin-top:10px" id="slotActs" hidden>
+      <button class="btn grow" id="spinTake">יאללה, על זה</button>
+      <button class="btn ghost grow" id="spinAgain">עוד אחד</button>
+    </div>
+    <p class="muted small" id="catInfo" style="margin-top:16px"></p>
+  </section>
+
+  <!-- calc -->
+  <section class="view" id="v-calc">
+    <label class="f" for="cProj">פרויקט</label>
+    <select class="t" id="cProj"></select>
+    <h2>חומרים</h2>
+    <div class="line muted small" style="font-weight:700"><span>פריט</span><span>כמות</span><span>₪ ליחידה</span><span></span></div>
+    <div id="cLines"></div>
+    <button class="btn ghost" id="cAdd"><svg class="ic"><use href="#i-plus"/></svg>שורה</button>
+    <div class="row">
+      <div class="grow"><label class="f" for="cLaser">חיתוך לייזר ₪</label><input class="t num" id="cLaser" inputmode="decimal"></div>
+      <div class="grow"><label class="f" for="cPaint">צבע ₪</label><input class="t num" id="cPaint" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div class="grow"><label class="f" for="cHours">שעות עבודה</label><input class="t num" id="cHours" inputmode="decimal"></div>
+      <div class="grow"><label class="f" for="cRate">₪ לשעה</label><input class="t num" id="cRate" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div class="grow"><label class="f" for="cCons">מתכלים (% מהחומר)</label><input class="t num" id="cCons" inputmode="decimal"></div>
+      <div class="grow"><label class="f" for="cMargin">רווח רצוי (%)</label><input class="t num" id="cMargin" inputmode="decimal"></div>
+    </div>
+    <div class="card total" id="cOut"></div>
+  </section>
+
+  <!-- video -->
+  <section class="view" id="v-video">
+    <label class="f" for="vProj">איזה מוצר?</label>
+    <select class="t" id="vProj"></select>
+    <label class="f" for="vEn">תיאור המוצר באנגלית (בשביל הפרומפט)</label>
+    <input class="t" id="vEn" dir="ltr">
+    <div id="vOut"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary grow" id="vNext">הוק אחר</button>
+    </div>
+    <h2>חוקי הזהב לעצירת גלילה</h2>
+    <ol class="card rules small">
+      <li><b>הפריים הראשון כבר זז ומואר.</b> בלי פתיח, בלי לוגו ובלי "היי חברים". יש לך שנייה אחת.</li>
+      <li><b>טקסט על המסך: עד 6 מילים</b>, בשליש העליון, כדי שלא יוסתר על ידי הכיתוב והכפתורים.</li>
+      <li><b>7–12 שניות, וסוף שמתחבר להתחלה.</b> לולאה גורמת לצפייה חוזרת, והאלגוריתם אוהב את זה.</li>
+      <li><b>סאונד אמיתי:</b> מצית, משחזת או ריתוך. רוב הצופים שומעים, וצליל חד עוצר אצבע.</li>
+      <li><b>תמונה אמיתית שלך</b> ב-Image to Video תמיד עדיפה על מוצר שה-AI ממציא. ככה הסרטון מראה את מה שאתה באמת מוכר.</li>
+      <li><b>תשאל משהו בסוף.</b> "איזה צורה הייתם רוצים?" מביא תגובות, ותגובות מביאות חשיפה.</li>
+    </ol>
+  </section>
+</main>
+
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-v="projects"><svg class="ic"><use href="#i-board"/></svg>פרויקטים</button>
+  <button role="tab" aria-selected="false" data-v="spin"><svg class="ic"><use href="#i-dice"/></svg>מגניב אותי</button>
+  <button role="tab" aria-selected="false" data-v="calc"><svg class="ic"><use href="#i-calc"/></svg>מחשבון</button>
+  <button role="tab" aria-selected="false" data-v="video"><svg class="ic"><use href="#i-clap"/></svg>סרטונים</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="catalog.js"></script>
+<script>
+/* ================== data ================== */
+const STAGES = ['רעיון', 'תכנון', 'ייצור', 'צבע', 'צילום', 'שיווק', 'במכירה'];
+const WOW = {flame: 'אש', light: 'אור בחושך', strength: 'כוח ועומס', transform: 'לפני ואחרי'};
+const MOODS = [
+  {k: 'make', t: 'ללכלך ידיים', st: [2]},
+  {k: 'plan', t: 'לתכנן ולעצב', st: [0, 1]},
+  {k: 'paint', t: 'לצבוע', st: [3]},
+  {k: 'shoot', t: 'לצלם ולשווק', st: [4, 5]},
+  {k: 'new', t: 'משהו חדש', st: []},
+  {k: 'any', t: 'תפתיע אותי', st: [0, 1, 2, 3, 4, 5]},
+];
+const TIMES = [{k: 's', t: 'חצי שעה'}, {k: 'm', t: 'שעתיים'}, {k: 'l', t: 'יום שלם'}];
+const CAT = window.CATALOG || {cats: [], items: []};
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const seed = () => ([
+  {id: uid(), name: 'לפיד ציטרונלה', stage: 1, wow: 'flame', focus: false,
+   en: 'tall square corten-steel garden torch with an angled top cut and a citronella canister burning inside',
+   next: 'לקנות מיכל ציטרונלה אחד ולמדוד אותו, ורק אז לבחור את עובי הפרופיל',
+   notes: 'פרופיל גדול עם חיתוך אלכסוני למעלה. בפנים עיגול שמחזיק מיכל ציטרונלה. אפשר סט של 3 גבהים.', cost: null},
+  {id: uid(), name: 'עמוד תאורה בחיתוך לייזר', stage: 1, wow: 'light', focus: false,
+   en: 'square steel garden light pillar with laser-cut pine trees, moon and stars, solar light cap on top, glowing at night',
+   next: 'לקנות פנס סולארי אחד ולבנות את הפתח העליון לפי המידה שלו',
+   notes: 'חיתוך לייזר בכל מיני צורות. מעל יש מושב שהפאנל הסולארי נכנס אליו בדיוק.', cost: null},
+  {id: uid(), name: 'מתקן אימון אמות', stage: 0, wow: 'strength', focus: false,
+   en: 'heavy-duty steel forearm training attachment that slides onto a barbell sleeve, loaded with weight plates',
+   next: 'לבנות גרסה ראשונה מברזל צבוע. נירוסטה תבוא אחרי שתלמד לרתך אותה',
+   notes: 'במקור הוא מנירוסטה. אפשר להתחיל מברזל עם צבע אבקה, כמו שעושים גם במקור.', cost: null},
+  {id: uid(), name: 'סלסלה קדמית לקלאב קאר', stage: 2, wow: 'transform', focus: true,
+   en: 'custom black powder-coated steel front basket mounted on a golf cart',
+   next: 'לחכות למשלוח מש.י.מ, ואז לצבוע ולהרכיב על הקלאב קאר',
+   notes: 'תוכנן יחד עם המנהל. אחרי ההרכבה: צילומים ושיווק.', cost: null},
+]);
+
+const SK = 'hasadna-v1';
+let S;
+try { S = JSON.parse(localStorage.getItem(SK)) } catch (e) {}
+if (!S || !Array.isArray(S.projects)) S = {projects: seed(), rate: 100, cons: 10, margin: 40};
+const save = () => { try { localStorage.setItem(SK, JSON.stringify(S)) } catch (e) { toast('האחסון מלא') } };
+const P = id => S.projects.find(p => p.id === id);
+
+/* ================== helpers ================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const ils = n => '₪' + Math.round(n).toLocaleString('he-IL');
+const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : 0 };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const tick = () => { try { navigator.vibrate && navigator.vibrate(12) } catch (e) {} };
+let toastT;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1600) }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); toast('הועתק') }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('הועתק') }
+}
+
+/* ================== nav ================== */
+let view = 'projects';
+function show(v){
+  view = v;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  if (v === 'projects') renderProjects();
+  if (v === 'calc') renderCalc();
+  if (v === 'video') renderVideo();
+  if (v === 'spin') renderSpin();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tick(); show(b.dataset.v) });
+
+/* ================== projects ================== */
+let stageFilter = -1;
+function renderProjects(){
+  const counts = STAGES.map((_, i) => S.projects.filter(p => p.stage === i).length);
+  $('#stageChips').innerHTML = `<button class="chip" aria-pressed="${stageFilter < 0}" data-s="-1">הכל <span class="n">${S.projects.length}</span></button>` +
+    STAGES.map((s, i) => counts[i] ? `<button class="chip" aria-pressed="${stageFilter === i}" data-s="${i}">${s} <span class="n">${counts[i]}</span></button>` : '').join('');
+  $('#stageChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { stageFilter = +c.dataset.s; tick(); renderProjects() });
+  const list = S.projects.filter(p => stageFilter < 0 || p.stage === stageFilter)
+    .sort((a, b) => (b.focus - a.focus) || (a.stage - b.stage));
+  $('#plist').innerHTML = list.length ? list.map(p => `
+    <article class="card proj" data-id="${p.id}">
+      ${p.focus ? '<span class="focus">בפוקוס</span>' : ''}
+      <div class="stage">${STAGES[p.stage]}</div>
+      <h3>${esc(p.name)}</h3>
+      <div class="bar" aria-hidden="true">${STAGES.map((_, i) => `<i class="${i <= p.stage ? 'on' : ''}"></i>`).join('')}</div>
+      ${p.next ? `<div class="next"><b>הצעד הבא:</b><span>${esc(p.next)}</span></div>` : '<div class="next muted">אין צעד הבא. לחץ כדי להוסיף.</div>'}
+    </article>`).join('') : '<div class="empty">אין פרויקטים בשלב הזה</div>';
+  $('#plist').querySelectorAll('.proj').forEach(el => el.onclick = () => openProject(el.dataset.id));
+  $('#hdrSub').textContent = `${S.projects.length} פרויקטים`;
+}
+$('#addProj').onclick = () => {
+  const p = {id: uid(), name: '', stage: 0, wow: 'transform', focus: false, en: '', next: '', notes: '', cost: null};
+  S.projects.push(p); save(); openProject(p.id, true);
+};
+
+function openSheet(html){ $('#pane').innerHTML = '<div class="grab"></div>' + html; $('#sheet').classList.add('on') }
+function closeSheet(){ $('#sheet').classList.remove('on'); renderProjects() }
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet() };
+
+function openProject(id, isNew){
+  const p = P(id);
+  const c = p.cost ? calcOf(p.cost) : null;
+  openSheet(`
+    <label class="f" for="pName">שם</label>
+    <input class="t" id="pName" value="${esc(p.name)}" placeholder="למשל: מנגל מתקפל">
+    <label class="f">שלב</label>
+    <div class="stepper">
+      <button class="btn" id="pPrev" aria-label="שלב קודם"><svg class="ic"><use href="#i-right"/></svg></button>
+      <div class="lbl" id="pStage">${STAGES[p.stage]}</div>
+      <button class="btn primary" id="pNextSt" aria-label="שלב הבא"><svg class="ic"><use href="#i-left"/></svg></button>
+    </div>
+    <div class="bar" id="pBar"></div>
+    <label class="f" for="pNext">הצעד הבא (קטן, משהו שאפשר לעשות היום)</label>
+    <input class="t" id="pNext" value="${esc(p.next)}">
+    <label class="f" for="pWow">רגע הוואו של המוצר</label>
+    <select class="t" id="pWow">${Object.entries(WOW).map(([k, v]) => `<option value="${k}" ${p.wow === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <label class="f" for="pNotes">הערות</label>
+    <textarea class="t" id="pNotes">${esc(p.notes)}</textarea>
+    <label class="row" style="margin-top:14px;min-height:44px;cursor:pointer"><input type="checkbox" id="pFocus" ${p.focus ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--fire)"> <b>בפוקוס עכשיו</b></label>
+    ${c ? `<div class="sum"><div><div class="k">עלות</div><div class="v num">${ils(c.cost)}</div></div><div><div class="k">מחיר מומלץ</div><div class="v num">${ils(c.price)}</div></div></div>` : ''}
+    <div class="row" style="margin-top:14px">
+      <button class="btn grow" id="pCalc"><svg class="ic"><use href="#i-calc"/></svg>מחשבון</button>
+      <button class="btn grow" id="pVid"><svg class="ic"><use href="#i-clap"/></svg>סרטון</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary grow" id="pSave">שמור</button>
+      <button class="btn ghost danger" id="pDel">מחק</button>
+    </div>`);
+  const bar = () => { $('#pStage').textContent = STAGES[p.stage]; $('#pBar').innerHTML = STAGES.map((_, i) => `<i class="${i <= p.stage ? 'on' : ''}"></i>`).join('') };
+  bar();
+  const pull = () => {
+    p.name = $('#pName').value.trim() || 'פרויקט בלי שם'; p.next = $('#pNext').value.trim();
+    p.wow = $('#pWow').value; p.notes = $('#pNotes').value; p.focus = $('#pFocus').checked; save();
+  };
+  $('#pPrev').onclick = () => { if (p.stage > 0){ p.stage--; tick(); bar() } };
+  $('#pNextSt').onclick = () => { if (p.stage < STAGES.length - 1){ p.stage++; tick(); bar(); toast('עלית שלב: ' + STAGES[p.stage]) } };
+  $('#pSave').onclick = () => { pull(); closeSheet() };
+  $('#pDel').onclick = () => { if (confirm('למחוק את "' + p.name + '"?')){ S.projects = S.projects.filter(x => x !== p); save(); closeSheet() } };
+  $('#pCalc').onclick = () => { pull(); calcProj = p.id; closeSheet(); show('calc') };
+  $('#pVid').onclick = () => { pull(); vidProj = p.id; closeSheet(); show('video') };
+  if (isNew) setTimeout(() => $('#pName').focus(), 250);
+}
+
+/* ================== spin ================== */
+let mood = 'any', time = 'm', lastPick = null;
+const HOW = {
+  plan: {s: 'תפתח את השרטוט ותכתוב רשימת חומרים. רק זה.', m: 'תשרטט גרסה משלך עם מידות ותזמין חומר.', l: 'תכנון מלא ותחילת חיתוך.'},
+  make: {s: 'תחתוך חלק אחד ותנקה אותו.', m: 'תחתוך את כל החלקים ותעשה ריתוכי הצמדה.', l: 'אב טיפוס שלם, מהחיתוך ועד הריתוך.'},
+};
+function renderChips(el, arr, cur, set){
+  el.innerHTML = arr.map(x => `<button class="chip" aria-pressed="${x.k === cur}" data-k="${x.k}">${x.t}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(c => c.onclick = () => { set(c.dataset.k); tick(); renderSpin() });
+}
+function renderSpin(){
+  renderChips($('#moodChips'), MOODS, mood, k => mood = k);
+  renderChips($('#timeChips'), TIMES, time, k => time = k);
+  $('#catInfo').textContent = `במאגר: ${S.projects.length} פרויקטים שלך ו-${CAT.items.length} שרטוטים מהתיקייה.`;
+}
+function candidates(){
+  const m = MOODS.find(x => x.k === mood);
+  const out = [];
+  S.projects.filter(p => m.st.includes(p.stage) && p.stage < 6).forEach(p => {
+    for (let i = 0; i < (p.focus ? 3 : 1); i++) out.push({type: 'proj', p});
+  });
+  const catN = mood === 'new' ? 40 : mood === 'any' || mood === 'plan' || mood === 'make' ? Math.max(2, Math.ceil(out.length / 2)) : 0;
+  for (let i = 0; i < catN; i++){ const it = pick(CAT.items); if (it) out.push({type: 'cat', it}) }
+  return out;
+}
+function describe(c){
+  if (c.type === 'proj'){
+    const p = c.p;
+    return {kind: 'הפרויקט שלך · ' + STAGES[p.stage], what: p.name, how: p.next || 'תחליט מה הצעד הבא, ותכתוב אותו.'};
+  }
+  const [ci, name] = c.it;
+  const h = HOW[mood === 'make' ? 'make' : 'plan'][time];
+  return {kind: 'מהשרטוטים · ' + CAT.cats[ci], what: name, how: h};
+}
+function spin(){
+  const cs = candidates();
+  if (!cs.length){ $('#slotKind').textContent = ''; $('#slotWhat').textContent = 'אין כרגע משהו במצב הזה'; $('#slotHow').textContent = 'תבחר מצב רוח אחר, או "משהו חדש".'; return }
+  const final = pick(cs);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slot = $('#slot'); let n = reduce ? 0 : 12;
+  slot.classList.add('rolling'); $('#slotActs').hidden = true;
+  const step = () => {
+    const d = describe(n > 0 ? pick(cs) : final);
+    $('#slotKind').textContent = d.kind; $('#slotWhat').textContent = d.what; $('#slotHow').textContent = n > 0 ? '' : d.how;
+    if (n-- > 0) setTimeout(step, 40 + (12 - n) * 9);
+    else { slot.classList.remove('rolling'); lastPick = final; $('#slotActs').hidden = false; tick() }
+  };
+  step();
+}
+$('#spinBtn').onclick = spin;
+$('#spinAgain').onclick = spin;
+$('#spinTake').onclick = () => {
+  if (!lastPick) return;
+  S.projects.forEach(p => p.focus = false);
+  if (lastPick.type === 'proj'){ lastPick.p.focus = true }
+  else {
+    const [ci, name] = lastPick.it;
+    S.projects.push({id: uid(), name, stage: 0, wow: 'transform', focus: true, en: '', next: describe(lastPick).how,
+      notes: 'מהשרטוטים: ' + CAT.cats[ci], cost: null});
+  }
+  save(); toast('בפוקוס. בהצלחה!'); show('projects');
+};
+
+/* ================== calculator ================== */
+let calcProj = null;
+const VAT = .18;
+const blankCost = () => ({lines: [{n: '', q: 1, p: 0}], laser: 0, paint: 0, hours: 0, rate: S.rate, cons: S.cons, margin: S.margin});
+function calcOf(c){
+  const mat = c.lines.reduce((s, l) => s + num(l.q) * num(l.p), 0);
+  const cons = mat * num(c.cons) / 100;
+  const labor = num(c.hours) * num(c.rate);
+  const cost = mat + cons + num(c.laser) + num(c.paint) + labor;
+  const m = Math.min(num(c.margin), 90) / 100;
+  let price = cost / (1 - m);
+  if (price >= 100) price = Math.ceil(price / 10) * 10 - 1;  // 349 ולא 343
+  return {mat, cons, labor, cost, price, profit: price - cost, vat: price * (1 + VAT)};
+}
+function renderCalc(){
+  if (!P(calcProj)) calcProj = (S.projects.find(p => p.focus) || S.projects[0] || {}).id;
+  const p = P(calcProj);
+  $('#cProj').innerHTML = S.projects.map(x => `<option value="${x.id}" ${x.id === calcProj ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  if (!p){ $('#cOut').innerHTML = '<div class="muted">צור פרויקט קודם</div>'; return }
+  if (!p.cost) p.cost = blankCost();
+  const c = p.cost;
+  $('#cLines').innerHTML = c.lines.map((l, i) => `
+    <div class="line" data-i="${i}">
+      <input class="t" data-f="n" value="${esc(l.n)}" placeholder="פרופיל 100×100" aria-label="פריט">
+      <input class="t num" data-f="q" value="${l.q}" inputmode="decimal" aria-label="כמות">
+      <input class="t num" data-f="p" value="${l.p || ''}" inputmode="decimal" placeholder="0" aria-label="מחיר ליחידה">
+      <button class="x" aria-label="מחק שורה">✕</button>
+    </div>`).join('');
+  $('#cLines').querySelectorAll('.line').forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelectorAll('input').forEach(inp => inp.oninput = () => { c.lines[i][inp.dataset.f] = inp.dataset.f === 'n' ? inp.value : inp.value; save(); out() });
+    row.querySelector('.x').onclick = () => { c.lines.splice(i, 1); if (!c.lines.length) c.lines.push({n: '', q: 1, p: 0}); save(); renderCalc() };
+  });
+  [['cLaser', 'laser'], ['cPaint', 'paint'], ['cHours', 'hours'], ['cRate', 'rate'], ['cCons', 'cons'], ['cMargin', 'margin']].forEach(([id, k]) => {
+    const el = $('#' + id); el.value = c[k] || ''; el.oninput = () => {
+      c[k] = el.value; if (k === 'rate' || k === 'cons' || k === 'margin') S[k] = num(el.value); save(); out();
+    };
+  });
+  out();
+  function out(){
+    const r = calcOf(c);
+    $('#cOut').innerHTML = `
+      <div class="muted small" style="font-weight:700">מחיר מומלץ</div>
+      <div class="price num">${ils(r.price)}</div>
+      <div class="muted small">כולל מע״מ: <span class="num">${ils(r.vat)}</span></div>
+      <div class="sum">
+        <div><div class="k">חומר + מתכלים</div><div class="v num">${ils(r.mat + r.cons)}</div></div>
+        <div><div class="k">עבודה</div><div class="v num">${ils(r.labor)}</div></div>
+        <div><div class="k">עלות כוללת</div><div class="v num">${ils(r.cost)}</div></div>
+        <div><div class="k">רווח ליחידה</div><div class="v num" style="color:var(--ok)">${ils(r.profit)}</div></div>
+      </div>`;
+  }
+}
+$('#cProj').onchange = e => { calcProj = e.target.value; renderCalc() };
+$('#cAdd').onclick = () => { const p = P(calcProj); if (!p) return; p.cost.lines.push({n: '', q: 1, p: 0}); save(); renderCalc(); const ins = $('#cLines').querySelectorAll('.line input[data-f=n]'); ins[ins.length - 1].focus() };
+
+/* ================== video hooks ================== */
+let vidProj = null, hookIdx = 0;
+const LIGHT = p => p.wow === 'flame' ? 'a bright flame ignites' : 'warm light switches on and shines through the laser-cut pattern';
+const HOOKS = [
+  {id: 'ignite', title: 'רגע ההדלקה', fits: ['flame', 'light'], cam: 'Dolly In', sound: 'קליק של מצית ואש שמתלקחת',
+   why: 'מעבר מחושך לאור בשנייה הראשונה. העין נמשכת לשינוי בהירות עוד לפני שהאגודל מחליט לגלול.',
+   overlay: ['חכו לזה…', 'ככה נראה ערב אצלי', 'הדבר הכי יפה בחצר'],
+   shots: p => [['0–1', 'פריים חשוך, ו' + (p.wow === 'flame' ? 'האש נדלקת' : 'האור נדלק') + ' כבר בפריים הראשון. בלי פתיח שקט.'], ['1–4', 'המצלמה מתקרבת לאט לפרט: ' + (p.wow === 'flame' ? 'הלהבה' : 'החיתוך המואר')], ['4–8', 'מתרחקים ורואים את כל החצר או השביל'], ['8–10', 'חוזרים לאותו פריים של ההתחלה, וככה נוצרת לולאה']],
+   prompt: p => `Cinematic dusk scene, ${p.en} standing on a dark driveway. The frame starts almost black, then ${LIGHT(p)} in the very first second. Glowing embers, shallow depth of field, slow dolly in, orange sunset sky, ultra realistic, vertical 9:16.`},
+  {id: 'ba', title: 'לפני ↔ אחרי', fits: ['transform', 'flame', 'light', 'strength'], cam: 'Crash Zoom In', sound: 'מכה על ברזל בדיוק על הביט',
+   why: 'המוח רוצה לראות את הסוף. חתך חד בין ברזל חלוד למוצר מוגמר יוצר רגע של הפתעה, ומכאן הצפייה החוזרת.',
+   overlay: ['מה שנכנס לסדנה / מה שיצא', 'מפרופיל חלוד ל…', 'אותו ברזל. שבוע אחרי.'],
+   shots: p => [['0–1', 'הפרופיל הגולמי והחלוד על השולחן, ויד שמכה עליו'], ['1', 'חתך חד על הביט'], ['1–6', p.name + ' מוגמר, במקום שלו'], ['6–9', 'תקריב של הגימור והצבע']],
+   prompt: p => `Transformation shot: a rusty raw steel tube lying on a gritty workbench, hard cut to the finished ${p.en} in its final setting, fresh paint, dramatic contrast lighting, fast crash zoom in on the transition, photorealistic, vertical 9:16.`},
+  {id: 'sparks', title: 'ניצוצות מקרוב', fits: ['transform', 'strength', 'flame', 'light'], cam: 'Bullet Time', sound: 'משחזת וריתוך, בלי מוזיקה בשנייה הראשונה',
+   why: 'ניצוצות וצליל של משחזת עובדים כמו ASMR. תנועה מהירה וצליל חד עוצרים את האגודל.',
+   overlay: ['תגבירו סאונד', 'ככה זה מתחיל', 'שעה אחת בסדנה'],
+   shots: p => [['0–2', 'מאקרו של ניצוצות משחזת על כל המסך'], ['2–5', 'ריתוך: מסכה ואור כחול מהבהב'], ['5–9', p.name + ' נחשף מתוך העשן']],
+   prompt: p => `Extreme macro slow motion of angle grinder sparks flying across a dark workshop, bright orange sparks fill the frame, then the finished ${p.en} is revealed through drifting smoke, bullet time, cinematic, vertical 9:16.`},
+  {id: 'curious', title: 'מה זה בכלל?', fits: ['strength', 'transform', 'light', 'flame'], cam: 'Dolly Out', sound: 'צליל מתח קצר',
+   why: 'פער סקרנות: מתחילים מתקריב שלא מבינים מה רואים בו. כדי לקבל תשובה צריך להישאר עד הסוף.',
+   overlay: ['ניחשתם מה זה?', 'תסתכלו עד הסוף', 'מה לדעתכם זה עושה?'],
+   shots: p => [['0–2', 'תקריב מסתורי של פרט: ריתוך, חיתוך או חור'], ['2–6', 'המצלמה מתרחקת לאט'], ['6–9', 'חשיפה מלאה של ' + p.name + ' בפעולה']],
+   prompt: p => `Mysterious extreme close-up of an abstract metal detail, unrecognizable at first, slowly pulling back to reveal the full ${p.en} in use, smooth dolly out, moody side lighting, vertical 9:16.`},
+  {id: 'pov', title: 'POV', fits: ['light', 'flame', 'transform'], cam: 'FPV Drone', sound: 'צעדים וצרצרים',
+   why: 'פתיחה בגוף ראשון גורמת לצופה לדמיין את עצמו במקום. עובד במיוחד במוצרים לבית ולחצר.',
+   overlay: ['POV: הגעת הביתה בלילה', 'POV: יש לך אורחים הערב', 'POV: החצר שלך אחרי שבוע'],
+   shots: p => [['0–2', 'הליכה בגובה העיניים בשביל חשוך'], ['2–5', p.name + ' מאיר את הדרך'], ['5–9', 'ישיבה בחוץ עם אנשים, אווירה']],
+   prompt: p => `First person POV walking up a dark garden path at night, ${p.en} glowing and lighting the way, warm cinematic light, smooth FPV motion, realistic, vertical 9:16.`},
+  {id: 'stress', title: 'זה יחזיק?', fits: ['strength', 'flame'], cam: 'Crash Zoom In', sound: 'מכה כבדה / רוח וגשם',
+   why: 'מבחן קיצון יוצר מתח ("זה יחזיק?"). אנשים נשארים כדי לראות מה קורה.',
+   overlay: p => p.wow === 'flame' ? ['רוח. גשם. ועדיין דולק.', 'זה יחזיק?', 'לפיד שלא נכבה'] : ['זה יחזיק?', 'שמנו עליו את כל המשקולות', 'בנוי לזה'],
+   shots: p => [['0–2', p.wow === 'flame' ? 'גשם ורוח מכים בלפיד' : 'מעמיסים משקל כבד'], ['2–6', 'המוצר מחזיק בלי לזוז'], ['6–9', 'תקריב והטקסט "בנוי לזה"']],
+   prompt: p => p.wow === 'flame'
+     ? `Heavy rain and strong wind hitting ${p.en} at night, the flame keeps burning strong, slow motion water droplets, dramatic backlight, vertical 9:16.`
+     : `Heavy weight plates slammed onto ${p.en} in slow motion, steel does not bend, gritty gym, dramatic side light, crash zoom in, vertical 9:16.`},
+  {id: 'orbit', title: 'סיבוב 360', fits: ['light', 'transform', 'strength'], cam: '360 Orbit', sound: 'ביט עמוק ואיטי',
+   why: 'סיבוב סביב המוצר נראה כמו פרסומת יוקרתית ומראה את כל הפרטים. ככה המוצר נתפס כשווה יותר.',
+   overlay: ['כל זווית', 'עבודת יד. ברזל אמיתי.', 'בהזמנה, בכל צורה'],
+   shots: p => [['0–3', 'סיבוב סביב ' + p.name + ' על רקע כהה'], ['3–6', 'תאורת קצה מדגישה את הקווים'], ['6–8', 'עצירה בחזית והמחיר על המסך']],
+   prompt: p => `Slow 360 orbit around ${p.en} on a dark reflective floor, dramatic rim lighting, premium product commercial look, crisp details, vertical 9:16.`},
+];
+const TAGS = {flame: '#לפיד #ציטרונלה #עיצובחוץ #חצר', light: '#תאורתגינה #חיתוךלייזר #תאורהסולארית #חצר', strength: '#כושר #אימוןבבית #אמות #ציודכושר', transform: '#לפניאחרי #עבודתיד #שיפוץ'};
+
+function hooksFor(p){ return HOOKS.filter(h => h.fits.includes(p.wow)) }
+function renderVideo(){
+  if (!P(vidProj)) vidProj = (S.projects.find(p => p.focus) || S.projects[0] || {}).id;
+  const p = P(vidProj);
+  $('#vProj').innerHTML = S.projects.map(x => `<option value="${x.id}" ${x.id === vidProj ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  if (!p){ $('#vOut').innerHTML = ''; return }
+  $('#vEn').value = p.en || '';
+  const list = hooksFor(p); const h = list[hookIdx % list.length];
+  const ov = typeof h.overlay === 'function' ? h.overlay(p) : h.overlay;
+  const pp = Object.assign({}, p, {en: p.en || p.name});
+  const promptText = h.prompt(pp);
+  const caption = `${p.name}. עבודת יד מברזל, בהזמנה אישית ובכל מידה.\n${p.wow === 'strength' ? 'בנוי להחזיק עומס אמיתי.' : 'הופך כל חצר למקום שרוצים לשבת בו.'}\nאיזה עיצוב הייתם רוצים? כתבו בתגובות\nלהזמנות: הודעה פרטית\n\n#ריתוך #מסגריה #עבודתיד #מתכת ${TAGS[p.wow] || ''}`;
+  $('#vOut').innerHTML = `
+    <div class="card hook" style="margin-top:14px">
+      <span class="tag">הוק ${hookIdx % list.length + 1}/${list.length}</span>
+      <h3>${h.title}</h3>
+      <div class="small muted"><b style="color:var(--ink)">למה זה עוצר גלילה:</b> ${h.why}</div>
+      <div class="overlay" id="vOv">${esc(pick(ov))}</div>
+      <div class="small muted" style="text-align:center;margin-top:-6px">טקסט על המסך (לחץ לחלופה)</div>
+      <h2 style="margin-top:14px">מבנה הסרטון</h2>
+      <ul class="shots">${h.shots(p).map(([s, t]) => `<li><span class="s">שנ׳ <span class="num">${s}</span></span><span>${esc(t)}</span></li>`).join('')}</ul>
+      <div class="small"><b>סאונד:</b> ${h.sound} · <b>תנועת מצלמה בהיגספילד:</b> <span dir="ltr">${h.cam}</span></div>
+      <h2>פרומפט להיגספילד</h2>
+      <div class="prompt" id="vPrompt">${esc(promptText)}</div>
+      <button class="btn block copy" id="vCopyP"><svg class="ic"><use href="#i-copy"/></svg>העתק פרומפט</button>
+      ${p.en ? '' : '<div class="small" style="color:var(--ember);margin-top:8px">כדאי למלא למעלה תיאור באנגלית. הפרומפט יוצא הרבה יותר מדויק.</div>'}
+      <h2>כיתוב לפוסט</h2>
+      <div class="prompt" style="direction:rtl;text-align:right;font-family:Heebo">${esc(caption)}</div>
+      <button class="btn block copy" id="vCopyC"><svg class="ic"><use href="#i-copy"/></svg>העתק כיתוב</button>
+    </div>`;
+  $('#vOv').onclick = () => { $('#vOv').textContent = pick(ov); tick() };
+  $('#vCopyP').onclick = () => copy(promptText);
+  $('#vCopyC').onclick = () => copy(caption);
+}
+$('#vProj').onchange = e => { vidProj = e.target.value; hookIdx = 0; renderVideo() };
+$('#vEn').onchange = e => { const p = P(vidProj); if (p){ p.en = e.target.value.trim(); save(); renderVideo() } };
+$('#vNext').onclick = () => { hookIdx++; tick(); renderVideo(); $('#vOut').scrollIntoView({behavior: 'smooth', block: 'start'}) };
+
+/* ================== menu: backup ================== */
+$('#menuBtn').onclick = () => {
+  openSheet(`
+    <h2>גיבוי</h2>
+    <p class="small muted">הנתונים שמורים רק בטלפון. אפשר להעתיק אותם לגיבוי או להעברה למכשיר אחר.</p>
+    <button class="btn block" id="bExp"><svg class="ic"><use href="#i-copy"/></svg>העתק גיבוי</button>
+    <label class="f" for="bTxt">שחזור: הדבק כאן גיבוי</label>
+    <textarea class="t" id="bTxt" dir="ltr"></textarea>
+    <button class="btn primary block" style="margin-top:10px" id="bImp">שחזר</button>`);
+  $('#bExp').onclick = () => copy(JSON.stringify(S));
+  $('#bImp').onclick = () => {
+    try {
+      const d = JSON.parse($('#bTxt').value);
+      if (!Array.isArray(d.projects)) throw 0;
+      if (!confirm(`לשחזר ${d.projects.length} פרויקטים? זה יחליף את מה שיש עכשיו.`)) return;
+      S = d; save(); closeSheet(); toast('שוחזר');
+    } catch (e) { toast('הגיבוי לא תקין') }
+  };
+};
+
+show('projects');
+const SW_VERSION = 1;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
+</script>
+</body>
+</html>
