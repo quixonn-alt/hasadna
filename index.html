@@ -123,6 +123,44 @@ input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--fire);box-shado
 .toast{position:fixed;bottom:calc(90px + var(--safe-b));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:999px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .menu-btn{background:none;border:0;color:var(--muted);min-width:44px;min-height:44px;cursor:pointer}
+
+/* build plan */
+.has-plan{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:700;color:var(--muted);margin-inline-start:8px}
+.has-plan .ic{width:14px;height:14px}
+.plan h2{margin:0 0 4px}
+.plan .lead{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.plan details{background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+.plan summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px;font-weight:900;font-size:1.02rem;cursor:pointer}
+.plan summary::-webkit-details-marker{display:none}
+.plan summary .cnt{margin-inline-start:auto;font-size:.8rem;font-weight:700;color:var(--ember)}
+.plan summary .chev{transition:transform .15s;color:var(--faint)}
+.plan details[open] summary .chev{transform:rotate(-90deg)}
+.plan .body{padding:0 14px 14px}
+.plan p{margin:6px 0}
+.spec{display:grid;gap:6px}
+.spec div{background:var(--surface);border-radius:10px;padding:10px 12px}
+.spec .k{font-size:.8rem;font-weight:700;color:var(--muted)}
+.spec .v{font-weight:800}
+.spec .w{font-size:.88rem;color:var(--muted);margin-top:2px}
+.checks{display:grid;gap:8px}
+.chk{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:56px;padding:12px;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer;line-height:1.45}
+.chk .box{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;margin-top:-2px}
+.chk .box .ic{width:20px;height:20px;stroke-width:3;opacity:0}
+.chk .n{flex:none;font-weight:800;color:var(--ember);min-width:18px}
+.chk[aria-pressed=true]{border-color:#2f5d4a;background:#18231f}
+.chk[aria-pressed=true] .box{background:var(--ok);border-color:var(--ok);color:var(--on-color)}
+.chk[aria-pressed=true] .box .ic{opacity:1}
+.chk[aria-pressed=true] .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.progress{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.progress .track{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.progress .track i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),var(--fire))}
+.drawing{display:block;width:100%;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:zoom-in;margin-top:8px}
+.drawing svg{display:block;width:100%;height:auto}
+.zoom{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;display:none}
+.zoom.on{display:block}
+.zoom svg{display:block;width:200vw;max-width:none;height:auto;padding:70px 12px 40px}
+.zoom .x{position:fixed;top:calc(var(--safe-t) + 10px);left:12px;z-index:41}
+.warn{border-inline-start:4px solid var(--fire);padding-inline-start:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -137,6 +175,9 @@ input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--fire);box-shado
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 
 <header>
@@ -229,6 +270,7 @@ input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--fire);box-shado
 
 <div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
 <div class="toast" id="toast"></div>
+<div class="zoom" id="zoom" role="dialog" aria-label="שרטוט מוגדל"><button class="btn x" id="zoomX"><svg class="ic"><use href="#i-x"/></svg>סגור</button><div id="zoomIn"></div></div>
 
 <script src="catalog.js"></script>
 <script>
@@ -250,8 +292,9 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const seed = () => ([
   {id: uid(), name: 'לפיד ציטרונלה', stage: 1, wow: 'flame', focus: false,
    en: 'tall square corten-steel garden torch with an angled top cut and a citronella canister burning inside',
-   next: 'לקנות מיכל ציטרונלה אחד ולמדוד אותו, ורק אז לבחור את עובי הפרופיל',
-   notes: 'פרופיל גדול עם חיתוך אלכסוני למעלה. בפנים עיגול שמחזיק מיכל ציטרונלה. אפשר סט של 3 גבהים.', cost: null},
+   next: 'להכין את המיכל ולהזמין פרופיל, צינור ופח',
+   notes: 'פרופיל גדול עם חיתוך אלכסוני למעלה. בפנים עיגול שמחזיק מיכל ציטרונלה. אפשר סט של 3 גבהים.', cost: null,
+   plan: 'torch', planDone: {buy: [], steps: []}},
   {id: uid(), name: 'עמוד תאורה בחיתוך לייזר', stage: 1, wow: 'light', focus: false,
    en: 'square steel garden light pillar with laser-cut pine trees, moon and stars, solar light cap on top, glowing at night',
    next: 'לקנות פנס סולארי אחד ולבנות את הפתח העליון לפי המידה שלו',
@@ -266,10 +309,138 @@ const seed = () => ([
    notes: 'תוכנן יחד עם המנהל. אחרי ההרכבה: צילומים ושיווק.', cost: null},
 ]);
 
+/* ================== build plans (static, keyed by p.plan) ================== */
+const SVG_SIDE = `<svg viewBox="120 20 640 515" role="img" aria-label="חתך צד של הלפיד" font-size="13" direction="rtl" font-family="Heebo,sans-serif">
+<defs><marker id="dimA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<text x="736" y="40" font-size="17" font-weight="900" fill="var(--ink)">גוף המיכל עובר בחור, והשפה נשענת על הפלטה</text>
+<text x="736" y="60" fill="var(--muted)">חתך צד · לא בקנה מידה · מידות במ״מ</text>
+<g fill="var(--muted)" fill-opacity=".35" stroke="var(--muted)"><rect x="320" y="80" width="5" height="280"/><rect x="435" y="200" width="5" height="160"/><rect x="320" y="380" width="5" height="82"/><rect x="435" y="380" width="5" height="90"/></g>
+<line x1="320" y1="80" x2="440" y2="200" stroke="var(--muted)" stroke-width="1.5"/>
+<rect x="332" y="224" width="96" height="136" fill="var(--ember)" fill-opacity=".12"/><path d="M332 224V360M428 224V360" fill="none" stroke="var(--ember)" stroke-width="1.5"/>
+<path d="M332 380V406Q332 410 336 410H424Q428 410 428 406V380" fill="var(--ember)" fill-opacity=".12" stroke="var(--ember)" stroke-width="1.5"/>
+<rect x="327" y="218" width="106" height="6" rx="2" fill="var(--ember)" fill-opacity=".4" stroke="var(--ember)" stroke-width="1.5"/>
+<rect x="368" y="208" width="24" height="10" rx="2" fill="var(--muted)" fill-opacity=".5" stroke="var(--muted)"/>
+<line x1="380" y1="208" x2="380" y2="199" stroke="var(--ink)" stroke-width="2"/>
+<path d="M380 200C366 190 368 172 380 156C392 172 394 190 380 200Z" fill="var(--fire)" fill-opacity=".7" stroke="var(--fire)"/>
+<g fill="var(--muted)" fill-opacity=".8"><rect x="325" y="224" width="6" height="5"/><rect x="429" y="224" width="6" height="5"/></g>
+<g fill="none" stroke="var(--faint)"><path d="M306 360L330 360L338 352L346 368L354 360L454 360"/><path d="M306 380L406 380L414 372L422 388L430 380L454 380"/></g>
+<rect x="230" y="470" width="300" height="10" fill="var(--muted)" fill-opacity=".35" stroke="var(--muted)"/>
+<g stroke="var(--ink)" stroke-dasharray="2 2"><line x1="260" y1="470" x2="260" y2="480"/><line x1="272" y1="470" x2="272" y2="480"/><line x1="488" y1="470" x2="488" y2="480"/><line x1="500" y1="470" x2="500" y2="480"/><line x1="374" y1="470" x2="374" y2="480"/><line x1="386" y1="470" x2="386" y2="480"/></g>
+<g fill="none" stroke="var(--muted)"><line x1="316" y1="80" x2="134" y2="80"/><line x1="226" y1="470" x2="134" y2="470"/><path d="M140 81V469" marker-start="url(#dimA)" marker-end="url(#dimA)"/><line x1="444" y1="200" x2="486" y2="200"/><line x1="444" y1="470" x2="486" y2="470"/><path d="M480 201V469" marker-start="url(#dimA)" marker-end="url(#dimA)"/><line x1="381" y1="140" x2="496" y2="140"/><line x1="436" y1="226" x2="496" y2="226"/><line x1="429" y1="290" x2="496" y2="290"/></g>
+<text x="134" y="280" font-size="16" font-weight="800" fill="var(--ink)">1000</text>
+<text x="474" y="440" font-size="16" font-weight="800" fill="var(--ink)">900</text>
+<text x="502" y="144" text-anchor="end" fill="var(--ink)">חיתוך 45°, הפרש 100 בין הצדדים</text>
+<text x="502" y="230" text-anchor="end" fill="var(--ink)"><tspan x="502">פלטת מיכל 93×93×3, חור Ø78</tspan><tspan x="502" dy="17">ראשה ב-880, השפה נשענת עליה</tspan></text>
+<text x="502" y="294" text-anchor="end" fill="var(--ink)"><tspan x="502">מיכל מהסדנה עם פתיל</tspan><tspan x="502" dy="17">שפה Ø89, גוף Ø76, גובה 160</tspan></text>
+<text x="306" y="304" fill="var(--ink)">פרופיל 100×100×3</text>
+<text x="306" y="462" fill="var(--muted)">חריץ ניקוז 15×6</text>
+<text x="380" y="504" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">פלטת בסיס 250×250×8</text>
+<text x="380" y="525" text-anchor="middle" fill="var(--muted)">4 חורים Ø11 לברגי M10, 30 מ״מ מהשפה · ניקוז Ø10 במרכז</text>
+</svg>`;
+
+const SVG_CAN = `<svg viewBox="170 10 590 460" role="img" aria-label="המיכל: שפה רחבה שמחזיקה אותו על הפלטה" font-size="14" direction="rtl" font-family="Heebo,sans-serif">
+<text x="736" y="34" font-size="17" font-weight="900" fill="var(--ink)">השפה הרחבה מחזיקה את המיכל על הפלטה</text>
+<text x="736" y="54" fill="var(--muted)">המיכל מהסדנה · לא בקנה מידה · מידות במ״מ</text>
+<path d="M199 190L199 440A61 12 0 0 0 321 440L321 190Z" fill="var(--muted)" fill-opacity=".15" stroke="var(--muted)" stroke-width="1.25"/>
+<line x1="260" y1="200" x2="260" y2="432" stroke="var(--fire)" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M189 190L189 196A71 14 0 0 0 331 196L331 190Z" fill="var(--ember)" fill-opacity=".35" stroke="var(--ember)" stroke-width="1.5"/>
+<ellipse cx="260" cy="190" rx="71" ry="14" fill="var(--ember)" fill-opacity=".15" stroke="var(--ember)" stroke-width="1.5"/>
+<rect x="242" y="162" width="36" height="28" fill="var(--muted)" fill-opacity=".4" stroke="var(--muted)"/><ellipse cx="260" cy="162" rx="18" ry="4" fill="var(--muted)" fill-opacity=".2" stroke="var(--muted)"/>
+<rect x="249" y="140" width="22" height="22" fill="var(--muted)" fill-opacity=".3" stroke="var(--muted)"/><ellipse cx="260" cy="140" rx="11" ry="3" fill="var(--muted)" fill-opacity=".15" stroke="var(--muted)"/>
+<rect x="256" y="126" width="8" height="14" rx="2" fill="var(--surface2)" stroke="var(--muted)"/>
+<path d="M260 124C247 114 249 96 260 78C271 96 273 114 260 124Z" fill="var(--fire)" fill-opacity=".7" stroke="var(--fire)"/>
+<g fill="none" stroke="var(--faint)" stroke-dasharray="2 3"><line x1="270" y1="100" x2="372" y2="96"/><line x1="265" y1="132" x2="372" y2="126"/><line x1="272" y1="151" x2="372" y2="152"/><line x1="279" y1="176" x2="372" y2="178"/><line x1="331" y1="198" x2="372" y2="206"/><line x1="322" y1="310" x2="372" y2="304"/><line x1="262" y1="380" x2="372" y2="380"/><line x1="312" y1="446" x2="372" y2="444"/></g>
+<text x="380" y="100" text-anchor="end" fill="var(--ink)">להבה</text>
+<text x="380" y="130" text-anchor="end" fill="var(--ink)">פתיל פיברגלס ½ אינץ׳</text>
+<text x="380" y="156" text-anchor="end" fill="var(--ink)">ניפל ⅜ אינץ׳, מתחלף בפקק לכיבוי</text>
+<text x="380" y="182" text-anchor="end" fill="var(--ink)">מופה ⅜ אינץ׳ מרותכת</text>
+<text x="380" y="210" text-anchor="end" fill="var(--ink)"><tspan x="380" font-weight="800">שפה: דיסקית Ø89×3</tspan><tspan x="380" dy="19" fill="var(--muted)">נשענת על פלטת הלפיד</tspan></text>
+<text x="380" y="308" text-anchor="end" fill="var(--ink)"><tspan x="380" font-weight="800">גוף: צינור Ø76×2, גובה 160</tspan><tspan x="380" dy="19" fill="var(--muted)">כ-650 מ״ל שמן, נכנס בחור Ø78</tspan></text>
+<text x="380" y="384" text-anchor="end" fill="var(--ink)">הפתיל יורד עד התחתית</text>
+<text x="380" y="448" text-anchor="end" fill="var(--ink)">תחתית: דיסקית Ø76×3 מרותכת</text>
+</svg>`;
+
+const PLANS = {
+  torch: {
+    title: 'תוכנית בנייה: לפיד ציטרונלה',
+    lead: 'פרופיל 100×100×3 בגובה 1000 עם חיתוך 45° בראש. בפנים פלטה עם חור, ומיכל שמן עם פתיל נתלה עליה בשפה שלו. בסיס 250×250×8 עם 4 חורי עיגון.',
+    drawings: [{t: 'מבט צד', svg: SVG_SIDE}, {t: 'המיכל', svg: SVG_CAN}],
+    dims: [
+      ['פרופיל', '100×100×3, פלדה שחורה', 'חלל 94 מ״מ לשפה של 89. דופן 3 נותנת ריתוך נוח בלי לשרוף חור.'],
+      ['גובה', '1000 בצד הגבוה, 900 בנמוך', 'גובה נוח ליד ישיבה. אפשר 600 לשולחן או 1200 לגינה.'],
+      ['חיתוך 45°', 'הפרש 100 בין הצדדים', 'בזווית 45° ההפרש שווה לרוחב הפרופיל.'],
+      ['פלטת מיכל', '93×93×3, פינות שבורות 5 מ״מ', 'נכנסת לתוך הפרופיל. הפינות השבורות עוקפות את הרדיוס הפנימי ומשאירות מעבר למים.'],
+      ['מיקום הפלטה', 'ראשה ב-880 (גובה − 100 − 20)', '20 מ״מ מתחת לנקודה הנמוכה של החיתוך. השפה והפתיל מוגנים מרוח.'],
+      ['חור בפלטה', 'Ø78 (גוף המיכל + 2)', 'הגוף עובר, והשפה של 89 נשענת על הפלטה.'],
+      ['פלטת בסיס', '250×250×8', 'רחבה פי 2.5 מהפרופיל, יציבה לגובה מטר. 8 מ״מ לא מתעקמת מהריתוך.'],
+      ['חורי עיגון', '4 × Ø11 ל-M10, 30 מ״מ מהשפה', '190 מ״מ בין מרכזים. 45 מ״מ בין הבורג לדופן, מספיק למפתח.'],
+      ['ניקוז', 'חור Ø10 במרכז הבסיס + חריץ 15×6 בתחתית דופן', 'מים יורדים לתחתית, והחריץ מוציא אותם הצידה גם על בטון.'],
+      ['המיכל', 'צינור Ø76×2 באורך 160, שפה Ø89, כ-650 מ״ל', 'מיכל קנוי? מודדים את הגוף וקודחים חור בקוטר הגוף + 2.'],
+    ],
+    dimsNote: 'בלי עיגון (עומד חופשי): בסיס 350×350×10 לפחות. שפה רחבה מ-92: עוברים לפרופיל 120×120×4.',
+    cuts: [
+      ['גוף', 'פרופיל 100×100×3', '1000 בצד הגבוה', 'חיתוך 45° בראש, חריץ ניקוז 15×6 בתחתית'],
+      ['פלטת מיכל', 'פח 3', '93×93', 'חור Ø78 במרכז, שבירת פינות 5'],
+      ['פלטת בסיס', 'פח 8', '250×250', '4 חורי Ø11 במרחק 30 מהשפה, Ø10 במרכז'],
+      ['גוף המיכל', 'צינור Ø76×2', '160', 'חיתוך ישר, שיוף קצוות'],
+      ['תחתית המיכל', 'פח 3', 'Ø76', 'ריתוך מלא לצינור'],
+      ['שפת המיכל', 'פח 3', 'Ø89', 'חור למופה ⅜ אינץ׳, ריתוך מלא לצינור'],
+    ],
+    buy: [
+      'פרופיל 100×100×3 מפלדה שחורה, מטר אחד',
+      'צינור פלדה Ø76×2, לפחות 200 מ״מ',
+      'פח 3 מ״מ, כ-200×100 (פלטת מיכל + שתי דיסקיות)',
+      'פח 8 מ״מ, 250×250, לבסיס',
+      'מופה ⅜ אינץ׳ לריתוך, ניפל ⅜ ופקק ⅜, הכול מפלדה שחורה',
+      'פתיל פיברגלס ½ אינץ׳ (אם לא הגיע, מכניסים בסוף)',
+      '4 עוגני M10 (בטון) או ברגי עץ M10 (דק)',
+      'צבע עמיד חום 600°C בתרסיס',
+      'מסיר שומנים, דיסק ליטוש, חוט ריתוך',
+      'שמן ציטרונלה ללפידים, 1 ליטר, ומשפך קטן',
+    ],
+    tools: 'לבדוק שיש: מקדח כוס Ø78 (או פלזמה), מקדחים Ø11 ו-Ø10, גוניה, פלס, ופס עץ באורך 877 מ״מ.',
+    cost: 'כ-₪250–300 לחומר כולל המיכל, בלי השמן (הערכה, לא נבדק מול ספק).',
+    steps: [
+      ['המיכל', 'חותכים צינור 160 ושתי דיסקיות, וקודחים בדיסקית Ø89 חור למופה. מרתכים תחתית, שפה ומופה. על צינור 2 מ״מ: זרם נמוך, תפרים קצרים, מנקים סיגים בין תפר לתפר.'],
+      ['בדיקת דליפה', 'ממלאים את המיכל במים, חצי שעה על נייר יבש. יש טיפה? משייפים ומרתכים שוב. מייבשים היטב מבפנים.'],
+      ['הפרופיל', 'מסמנים 1000 בצד אחד ו-900 בנגדי, חותכים 45°, משייפים עד שאין קצה חד, ופותחים חריץ ניקוז 15×6 בתחתית.'],
+      ['פלטת המיכל', 'חותכים 93×93, שוברים פינות 5 וקודחים Ø78. בודקים שהמיכל נכנס והשפה נשענת בלי ליפול.'],
+      ['הבסיס', 'חותכים 250×250, קודחים 4 חורי Ø11 במרחק 30 מהשפה וחור Ø10 במרכז.'],
+      ['הרכבה', 'מעמידים את הפרופיל על פס עץ 877, מורידים את הפלטה עד שנחה עליו (ראשה ב-880), מנקדים, מפלסים ומרתכים מהפתח. מוציאים את העץ ומרתכים את הפרופיל במרכז הבסיס, בגוניה, ריתוך מלא מסביב.'],
+      ['גימור', 'משייפים ריתוכים, מסיר שומנים, וצבע עמיד חום מבחוץ בלבד. באקדח רק אם היצרן כותב שאפשר.'],
+      ['הדלקה ראשונה', 'רק אחרי שהצבע יבש, בחוץ והרחק מאנשים. מכניסים מיכל ופתיל, ממלאים שמן עם משפך ומדליקים. הצבע מתקשה בחימום הראשון.'],
+    ],
+    stepsNote: 'זמן קצר? עוצרים אחרי ההרכבה וצובעים ביום אחר.',
+    safety: [
+      ['רק פלדה שחורה', 'לא פרופיל ולא אביזר מגולוון. ריתוך אבץ משחרר אדים רעילים, וגם ליד הלהבה.'],
+      ['אוורור', 'רתכת פלאקס מעלה הרבה עשן. עובדים במקום מאוורר.'],
+      ['דליפה = סכנת אש', 'שמן שדולף לתוך הפרופיל יכול להידלק. בדיקת מים לפני כל מילוי ראשון.'],
+      ['צבע עמיד חום', 'לפחות ב-200 המ״מ העליונים. צבע רגיל יתקלף ויסריח.'],
+      ['שימוש', 'רק בחוץ, מטר לפחות מקירות, צמחים יבשים ובד. ממלאים רק כשקר, לא מוציאים מיכל בוער, מכבים עם מכסה, לא במים.'],
+      ['קצוות', 'משייפים את שפת החיתוך ופינות הבסיס, כי מכניסים שם יד.'],
+    ],
+    ideas: [
+      ['סט בשלושה גבהים', '600, 800 ו-1000. רק גובה הפלטה זז: ראשה בגובה − 120.'],
+      ['בסיס קטן', '200×200×8 עם חורים 25 מהשפה עובד רק כשמעוגן.'],
+      ['גימור חלוד', 'לתת לפלדה להחליד ולסגור בלכה שקופה עמידת חום, במקום צבע.'],
+    ],
+  },
+};
+
 const SK = 'hasadna-v1';
 let S;
 try { S = JSON.parse(localStorage.getItem(SK)) } catch (e) {}
 if (!S || !Array.isArray(S.projects)) S = {projects: seed(), rate: 100, cons: 10, margin: 40};
+// Attach the torch build plan to the existing torch project (once).
+(() => {
+  const t = S.projects.find(p => p.name.includes('לפיד') && !p.plan);
+  if (!t || S.torchPlanAttached) return;
+  t.plan = 'torch'; t.planDone = {buy: [], steps: []};
+  if (t.next.startsWith('לקנות מיכל ציטרונלה')) t.next = 'להכין את המיכל ולהזמין פרופיל, צינור ופח';
+  if (t.stage < 1) t.stage = 1;
+  S.torchPlanAttached = true;
+  try { localStorage.setItem('hasadna-v1', JSON.stringify(S)) } catch (e) {}
+})();
 const save = () => { try { localStorage.setItem(SK, JSON.stringify(S)) } catch (e) { toast('האחסון מלא') } };
 const P = id => S.projects.find(p => p.id === id);
 
@@ -313,7 +484,7 @@ function renderProjects(){
   $('#plist').innerHTML = list.length ? list.map(p => `
     <article class="card proj" data-id="${p.id}">
       ${p.focus ? '<span class="focus">בפוקוס</span>' : ''}
-      <div class="stage">${STAGES[p.stage]}</div>
+      <div class="stage">${STAGES[p.stage]}${PLANS[p.plan] ? `<span class="has-plan"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg>תוכנית בנייה ${planProgress(p)}</span>` : ''}</div>
       <h3>${esc(p.name)}</h3>
       <div class="bar" aria-hidden="true">${STAGES.map((_, i) => `<i class="${i <= p.stage ? 'on' : ''}"></i>`).join('')}</div>
       ${p.next ? `<div class="next"><b>הצעד הבא:</b><span>${esc(p.next)}</span></div>` : '<div class="next muted">אין צעד הבא. לחץ כדי להוסיף.</div>'}
@@ -350,6 +521,7 @@ function openProject(id, isNew){
     <label class="f" for="pNotes">הערות</label>
     <textarea class="t" id="pNotes">${esc(p.notes)}</textarea>
     <label class="row" style="margin-top:14px;min-height:44px;cursor:pointer"><input type="checkbox" id="pFocus" ${p.focus ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--fire)"> <b>בפוקוס עכשיו</b></label>
+    ${PLANS[p.plan] ? `<button class="btn primary block" style="margin-top:14px;min-height:56px" id="pPlan"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg>תוכנית בנייה <span class="num" style="font-weight:600">${planProgress(p)}</span></button>` : ''}
     ${c ? `<div class="sum"><div><div class="k">עלות</div><div class="v num">${ils(c.cost)}</div></div><div><div class="k">מחיר מומלץ</div><div class="v num">${ils(c.price)}</div></div></div>` : ''}
     <div class="row" style="margin-top:14px">
       <button class="btn grow" id="pCalc"><svg class="ic"><use href="#i-calc"/></svg>מחשבון</button>
@@ -371,8 +543,55 @@ function openProject(id, isNew){
   $('#pDel').onclick = () => { if (confirm('למחוק את "' + p.name + '"?')){ S.projects = S.projects.filter(x => x !== p); save(); closeSheet() } };
   $('#pCalc').onclick = () => { pull(); calcProj = p.id; closeSheet(); show('calc') };
   $('#pVid').onclick = () => { pull(); vidProj = p.id; closeSheet(); show('video') };
+  if ($('#pPlan')) $('#pPlan').onclick = () => { pull(); tick(); openPlan(p) };
   if (isNew) setTimeout(() => $('#pName').focus(), 250);
 }
+
+/* ================== build plan sheet ================== */
+function planProgress(p){
+  const pl = PLANS[p.plan]; if (!pl) return '';
+  const d = (p.planDone && p.planDone.steps || []).length;
+  return `${d}/${pl.steps.length}`;
+}
+function openPlan(p){
+  const pl = PLANS[p.plan];
+  p.planDone = p.planDone || {buy: [], steps: []};
+  const done = p.planDone;
+  const chev = '<svg class="ic chev" aria-hidden="true"><use href="#i-left"/></svg>';
+  const chk = (list, i, inner) => `<button class="chk" data-l="${list}" data-i="${i}" aria-pressed="${done[list].includes(i)}"><span class="box"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>${inner}</button>`;
+  const sec = (title, cnt, body, open) => `<details${open ? ' open' : ''}><summary>${title}${cnt ? `<span class="cnt num" data-cnt="${cnt}"></span>` : ''}${chev}</summary><div class="body">${body}</div></details>`;
+  openSheet(`<div class="plan">
+    <button class="btn ghost" id="plBack" style="margin-bottom:8px"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>חזרה לפרויקט</button>
+    <h2>${esc(pl.title)}</h2>
+    <p class="lead">${esc(pl.lead)}</p>
+    ${sec('סדר עבודה', 'steps',
+      `<div class="progress" id="plProg"></div><div class="checks">${pl.steps.map(([t, d], i) => chk('steps', i, `<span class="n num">${i + 1}</span><span class="txt"><b>${esc(t)}:</b> ${esc(d)}</span>`)).join('')}</div><p class="small muted">${esc(pl.stepsNote)}</p>`, true)}
+    ${sec('שרטוטים', '', pl.drawings.map((d, i) => `<button class="drawing" data-d="${i}" aria-label="${esc(d.t)}, לחץ להגדלה">${d.svg}</button>`).join('') + '<p class="small muted">לחץ על שרטוט כדי להגדיל.</p>')}
+    ${sec('קניות', 'buy', `<div class="checks">${pl.buy.map((t, i) => chk('buy', i, `<span class="txt">${esc(t)}</span>`)).join('')}</div><p class="small muted">${esc(pl.tools)}</p><p class="small muted">${esc(pl.cost)}</p>`)}
+    ${sec('מידות ונימוקים', '', `<div class="spec">${pl.dims.map(([k, v, w]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="w">${esc(w)}</div></div>`).join('')}</div><p class="small muted">${esc(pl.dimsNote)}</p>`)}
+    ${sec('רשימת חיתוך', '', `<div class="spec">${pl.cuts.map(([n, m, s, w], i) => `<div><div class="k">${i + 1}. ${esc(n)} · ${esc(m)}</div><div class="v">${esc(s)}</div><div class="w">${esc(w)}</div></div>`).join('')}</div>`)}
+    ${sec('בטיחות', '', pl.safety.map(([k, v]) => `<p class="warn"><b>${esc(k)}:</b> ${esc(v)}</p>`).join(''))}
+    ${sec('רעיונות להמשך', '', pl.ideas.map(([k, v]) => `<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join(''))}
+  </div>`);
+  const refresh = () => {
+    document.querySelectorAll('.plan .cnt').forEach(el => { const l = el.dataset.cnt; el.textContent = `${done[l].length}/${pl[l].length}` });
+    const n = done.steps.length, all = pl.steps.length;
+    $('#plProg').innerHTML = `<span>${n === all ? 'הכול בוצע' : `שלב ${Math.min(n + 1, all)} מתוך ${all}`}</span><span class="track"><i style="width:${n / all * 100}%"></i></span>`;
+  };
+  refresh();
+  document.querySelectorAll('.plan .chk').forEach(b => b.onclick = () => {
+    const arr = done[b.dataset.l], i = +b.dataset.i, k = arr.indexOf(i);
+    if (k < 0) arr.push(i); else arr.splice(k, 1);
+    b.setAttribute('aria-pressed', k < 0); tick(); save(); refresh();
+    if (b.dataset.l === 'steps' && done.steps.length === pl.steps.length) toast('הלפיד מוכן. תצלם אותו בוער!');
+  });
+  document.querySelectorAll('.plan .drawing').forEach(b => b.onclick = () => {
+    $('#zoomIn').innerHTML = pl.drawings[+b.dataset.d].svg.replace(/id="dimA"/g, 'id="dimZ"').replace(/#dimA/g, '#dimZ');
+    $('#zoom').classList.add('on'); $('#zoom').scrollTo(0, 0);
+  });
+  $('#plBack').onclick = () => openProject(p.id);
+}
+$('#zoomX').onclick = () => $('#zoom').classList.remove('on');
 
 /* ================== spin ================== */
 let mood = 'any', time = 'm', lastPick = null;
@@ -596,7 +815,7 @@ $('#menuBtn').onclick = () => {
 };
 
 show('projects');
-const SW_VERSION = 1;
+const SW_VERSION = 2;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
 </script>
 </body>
