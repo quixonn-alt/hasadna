@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasadna-v2';
+const CACHE_NAME = 'hasadna-v3';
 const ASSETS = ['./', './index.html', './catalog.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
