@@ -294,7 +294,7 @@ const CAT = window.CATALOG || {cats: [], items: []};
 const uid = () => Math.random().toString(36).slice(2, 10);
 const LEVER_NEXT = 'לשלוח את קובצי ה-DXF ללייזר ולבקש הצעת מחיר';
 const LEVER_NOTES = 'נירוסטה 304L. צינור שמתלבש על הסליב של מוט אולימפי, ופין למשקולות בתחתית.';
-const TORCH_NEXT = 'למדוד את השפה של המיכל, ואז להזמין פרופיל ופח';
+const TORCH_NEXT = 'להזמין פרופיל 100×100×3 ופח, ולקדוח את פלטת המיכל';
 const seed = () => ([
   {id: uid(), name: 'לפיד ציטרונלה', stage: 1, wow: 'flame', focus: false,
    en: 'tall square corten-steel garden torch with an angled top cut and a citronella canister burning inside',
@@ -492,7 +492,7 @@ const PLANS = {
   },
   torch: {
     doneMsg: 'הלפיד מוכן. תצלם אותו בוער!',
-    params: [{k: 'can_d', t: 'קוטר גוף המיכל', d: 65}, {k: 'rim', t: 'קוטר השפה', must: true}],
+    params: [{k: 'can_d', t: 'קוטר גוף המיכל', d: 65}, {k: 'rim', t: 'קוטר השפה', d: 84.5}],
     paramsNote: 'במ״מ. השרטוטים, החור והרשימות מתעדכנים לפי המידות. הגוף נמדד מתחת לשפה, והשפה במקום הכי רחב.',
     okNote: 'אפשר לקדוח את הפלטה.',
     check: v => {
@@ -538,7 +538,7 @@ const PLANS = {
     tools: `לבדוק שיש: קליבר, מקדח כוס Ø${hole} או Ø${hole + 1} (או פלזמה), מקדחים Ø11 ו-Ø10, גוניה, פלס, ופס עץ באורך 877 מ״מ.`,
     cost: 'כ-₪200–250 לחומר, בלי המיכל ובלי השמן (הערכה, לא נבדק מול ספק).',
     steps: [
-      ['המיכל', 'מוציאים את המיכל מהבמבוק. מודדים בקליבר את הגוף מתחת לשפה ואת השפה במקום הכי רחב, ורושמים למעלה ב"מידות לאישור". רק אחרי זה חותכים.'],
+      ['המיכל', 'מוציאים את המיכל מהבמבוק. מוודאים שהוא נכנס חופשי לפרופיל, עם השפה. המידות כבר מעודכנות: גוף ' + v.can_d + ', שפה ' + v.rim + '.'],
       ['בדיקת דליפה', 'ממלאים את המיכל במים, חצי שעה על נייר יבש. יש טיפה? מחליפים מיכל, לא מרתכים אותו. מייבשים היטב מבפנים, גם את הפתיל.'],
       ['הפרופיל', 'מסמנים 1000 בצד אחד ו-900 בנגדי, חותכים 45°, משייפים עד שאין קצה חד, ופותחים חריץ ניקוז 15×6 בתחתית.'],
       ['פלטת המיכל', `חותכים 93×93, שוברים פינות 5 וקודחים Ø${hole}. בודקים שהמיכל נכנס והשפה נשענת בלי ליפול, לפני שמרתכים את הפלטה.`],
@@ -617,6 +617,8 @@ if (!S || !Array.isArray(S.projects)) S = {projects: seed(), rate: 100, cons: 10
   S.torchCan65 = true;
   try { localStorage.setItem(SK, JSON.stringify(S)) } catch (e) {}
 })();
+// The rim is measured now: move the "measure the rim" next step forward.
+S.projects.forEach(p => { if (p.plan === 'torch' && (p.next || '').startsWith('למדוד את השפה של המיכל')) p.next = TORCH_NEXT });
 const save = () => { try { localStorage.setItem(SK, JSON.stringify(S)) } catch (e) { toast('האחסון מלא') } };
 const P = id => S.projects.find(p => p.id === id);
 
@@ -1025,7 +1027,7 @@ $('#menuBtn').onclick = () => {
 };
 
 show('projects');
-const SW_VERSION = 9;
+const SW_VERSION = 10;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
 </script>
 </body>
